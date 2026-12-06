@@ -114,11 +114,18 @@ last_check=$(date "+%Y-%m-%d %H:%M:%S" 2>/dev/null)
 last_status=$LAST_STATUS
 EOF
 	# 同步到 dbus, 供 Web 界面显示(路由器上有 dbus 才执行)
+	# Web 界面直接用 GET /_api/netwatch 读这些值, 不再走 POST 状态脚本,
+	# 因为那条回路在这台路由器上一直没有返回。
 	if command -v dbus >/dev/null 2>&1; then
 		dbus set netwatch_fail_count="$1" >/dev/null 2>&1
 		dbus set netwatch_last_status="$LAST_STATUS" >/dev/null 2>&1
 		dbus set netwatch_last_check="$(date "+%Y-%m-%d %H:%M:%S" 2>/dev/null)" >/dev/null 2>&1
 		dbus set netwatch_reboot_today="$REBOOT_TODAY" >/dev/null 2>&1
+		_WAN=$(nvram get wan0_ipaddr 2>/dev/null)
+		[ -z "$_WAN" ] && _WAN=$(nvram get wan_ipaddr 2>/dev/null)
+		[ -n "$_WAN" ] && dbus set netwatch_wan_ip="$_WAN" >/dev/null 2>&1
+		_LOGTAIL=$(tail -n 3 "$LOG_FILE" 2>/dev/null | tr '\n' '|' | sed 's/|$//')
+		[ -n "$_LOGTAIL" ] && dbus set netwatch_log_tail="$_LOGTAIL" >/dev/null 2>&1
 	fi
 }
 

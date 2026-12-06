@@ -7,14 +7,14 @@
 #       纯 shell 插件, 不需要交叉编译工具链。
 set -e
 MODULE="netwatch"
-VERSION="1.0.6"
+VERSION="1.0.7"
 TITLE="网络断线重启"
 DESCRIPTION="检测网络中断, 自动重启路由器"
 HOME_URL="Module_netwatch.asp"
 TAGS="网络"
 AUTHOR="Muse"
 LINK=""
-CHANGELOG="修复状态一直获取中: 状态脚本日志换行进了 JSON 字符串导致解析失败、轮询停止, 改用 sed 转义; 界面解析加 try/catch, 解析失败也不停轮询"
+CHANGELOG="状态改走 GET 读 dbus: 状态脚本的 POST 回路在路由器上一直无返回, 改由检测脚本每次把状态/WAN IP/日志写进 dbus, 界面用已验证可用的 GET 轮询"
 
 DIR=$(cd "$(dirname "$0")" && pwd)
 cd "$DIR"

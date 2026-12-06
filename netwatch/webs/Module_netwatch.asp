@@ -45,26 +45,25 @@ function get_dbus_data() {
 	});
 }
 function get_run_status() {
-	var id = parseInt(Math.random() * 100000000);
-	var postData = {"id": id, "method": "netwatch_status.sh", "params":[], "fields": ""};
+	// 状态直接用 GET /_api/netwatch 读 dbus, 这条路在路由器上是通的
+	// (设置就是这么读出来的); 不再调 netwatch_status.sh 的 POST 回路,
+	// 那条回路在这台路由器上一直没有返回, 状态就永远卡在"获取中..."。
+	// 检测脚本每次跑完都会把状态/上次检测/WAN IP/日志写进 dbus。
 	$.ajax({
-		type: "POST",
-		cache: false,
-		url: "/_api/",
-		data: JSON.stringify(postData),
+		type: "GET",
+		url: "/_api/netwatch",
 		dataType: "json",
-		success: function(response) {
+		success: function(data) {
 			try {
-				var result = (typeof response.result == "string") ? JSON.parse(response.result) : response.result;
-				if (result) {
-					var s = result.status == "online" ? "网络正常" : result.status == "offline" ? "网络中断(累计失败 " + result.fail_count + " 次)" : result.status == "rebooting" ? "正在重启" : "未检测";
-					E("status").innerHTML = s;
-					setToggleState(result.enable == "1" ? "1" : "0");
-					E("netwatch_last_check").innerHTML = result.last_check || "-";
-					E("netwatch_wan_ip").innerHTML = result.wan_ip || "-";
-					E("netwatch_reboot_today").innerHTML = result.reboot_today || "0";
-					E("netwatch_log").innerHTML = (result.log || "").replace(/\\n/g, "<br>");
-				}
+				var result = (data.result && data.result[0]) || {};
+				var st = result["netwatch_last_status"] || "unknown";
+				var s = st == "online" ? "网络正常" : st == "offline" ? "网络中断(累计失败 " + (result["netwatch_fail_count"] || "0") + " 次)" : st == "rebooting" ? "正在重启" : "未检测";
+				E("status").innerHTML = s;
+				setToggleState(result["netwatch_enable"] == "1" ? "1" : "0");
+				E("netwatch_last_check").innerHTML = result["netwatch_last_check"] || "-";
+				E("netwatch_wan_ip").innerHTML = result["netwatch_wan_ip"] || "-";
+				E("netwatch_reboot_today").innerHTML = result["netwatch_reboot_today"] || "0";
+				E("netwatch_log").innerHTML = (result["netwatch_log_tail"] || "-").replace(/\|/g, "<br>");
 			} catch (e) {
 				// 解析失败也不停轮询, 下次再试
 			}
@@ -203,12 +202,12 @@ function reload_Soft_Center() {
 												<th>插件开关</th>
 												<td style="background:#2e444a;">
 													<div id="netwatch_toggle" class="nw-toggle" onclick="onToggleCtrl()"><div class="nw-knob"></div></div>
-													<span class="nw-version">版本：1.0.6</span>
+													<span class="nw-version">版本：1.0.7</span>
 												</td>
 											</tr>
 											<tr>
 												<th>插件内核</th>
-												<td style="background:#2e444a;"><span class="nw-version">netwatch 1.0.6</span></td>
+												<td style="background:#2e444a;"><span class="nw-version">netwatch 1.0.7</span></td>
 											</tr>
 										</table>
 										<table width="100%" border="1" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="FormTable">
