@@ -7,14 +7,14 @@
 #       纯 shell 插件, 不需要交叉编译工具链。
 set -e
 MODULE="netwatch"
-VERSION="1.0.7"
+VERSION="1.0.8"
 TITLE="网络断线重启"
 DESCRIPTION="检测网络中断, 自动重启路由器"
 HOME_URL="Module_netwatch.asp"
 TAGS="网络"
 AUTHOR="Muse"
 LINK=""
-CHANGELOG="状态改走 GET 读 dbus: 状态脚本的 POST 回路在路由器上一直无返回, 改由检测脚本每次把状态/WAN IP/日志写进 dbus, 界面用已验证可用的 GET 轮询"
+CHANGELOG="修复状态不显示: 这台 Merlin 的 /bin/sh 没有 command 内建命令, command -v dbus 恒失败(127), dbus 同步分支从未执行; 改用 [ -x /usr/bin/dbus ] 判断(check/config/test 共 4 处)"
 
 DIR=$(cd "$(dirname "$0")" && pwd)
 cd "$DIR"

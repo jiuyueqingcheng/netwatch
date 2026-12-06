@@ -47,7 +47,7 @@ apply_cru() {
 		if [ -f "$KSROOT/netwatch/state" ]; then
 			sed -i 's/^fail_count=.*/fail_count=0/' "$KSROOT/netwatch/state" 2>/dev/null
 		fi
-		if command -v dbus >/dev/null 2>&1; then
+		if [ -x /usr/bin/dbus ]; then
 			dbus set netwatch_fail_count="0" >/dev/null 2>&1
 		fi
 	fi

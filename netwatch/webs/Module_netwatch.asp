@@ -202,12 +202,12 @@ function reload_Soft_Center() {
 												<th>插件开关</th>
 												<td style="background:#2e444a;">
 													<div id="netwatch_toggle" class="nw-toggle" onclick="onToggleCtrl()"><div class="nw-knob"></div></div>
-													<span class="nw-version">版本：1.0.7</span>
+													<span class="nw-version">版本：1.0.8</span>
 												</td>
 											</tr>
 											<tr>
 												<th>插件内核</th>
-												<td style="background:#2e444a;"><span class="nw-version">netwatch 1.0.7</span></td>
+												<td style="background:#2e444a;"><span class="nw-version">netwatch 1.0.8</span></td>
 											</tr>
 										</table>
 										<table width="100%" border="1" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="FormTable">

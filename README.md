@@ -130,6 +130,7 @@ grep netwatch /tmp/syslog.log 2>/dev/null || logread 2>/dev/null | grep netwatch
 - 只判断“能不能 ping 通外网”，不判断带宽、丢包率、DNS 是否正常；ping 通但网页打不开的情况不会触发重启。
 - 如果光猫 / 上行本身断电、运营商大面积断网，重启路由器也修不好，插件只会按冷却 + 每日上限克制地尝试，不会无限重启。
 - 重启是整机 `reboot`，Wi-Fi、LAN 都会中断 1-2 分钟，正在下载 / 通话时会断。
+- v1.0.8 修复：这台 Merlin 的 `/bin/sh` 没有 `command` 内建命令，`command -v dbus` 永远失败（127），检测脚本的 dbus 同步分支从未执行，状态一直卡在“获取中...”。已改成 `[ -x /usr/bin/dbus ]` 判断；写插件脚本时不要用 `command -v`。
 
 ## 手动开启 / 关闭（v1.0.4 新增）
 
