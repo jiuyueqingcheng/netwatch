@@ -7,14 +7,14 @@
 #       纯 shell 插件, 不需要交叉编译工具链。
 set -e
 MODULE="netwatch"
-VERSION="1.0.3"
+VERSION="1.0.4"
 TITLE="网络断线重启"
 DESCRIPTION="检测网络中断, 自动重启路由器"
 HOME_URL="Module_netwatch.asp"
 TAGS="网络"
 AUTHOR="Muse"
 LINK=""
-CHANGELOG="修复安装失败: install.sh 定义 echo_date 函数与 base.sh 的同名 alias 冲突, 解析时报 line 8 syntax error unexpected (, 改用 nw_log"
+CHANGELOG="新增手动开启/关闭: Web 界面手动开启/关闭按钮(点一下立即生效), SSH 用 netwatch_toggle.sh on/off, 关闭时清零失败计数"
 
 DIR=$(cd "$(dirname "$0")" && pwd)
 cd "$DIR"

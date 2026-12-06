@@ -43,6 +43,13 @@ apply_cru() {
 		logger -t netwatch "已启用, 每 ${netwatch_interval} 分钟检测一次, 连续失败 ${netwatch_fail_times} 次后重启"
 	else
 		logger -t netwatch "已停用"
+		# 手动关闭时把失败计数清零, 免得下次开启时用旧计数立刻重启
+		if [ -f "$KSROOT/netwatch/state" ]; then
+			sed -i 's/^fail_count=.*/fail_count=0/' "$KSROOT/netwatch/state" 2>/dev/null
+		fi
+		if command -v dbus >/dev/null 2>&1; then
+			dbus set netwatch_fail_count="0" >/dev/null 2>&1
+		fi
 	fi
 }
 

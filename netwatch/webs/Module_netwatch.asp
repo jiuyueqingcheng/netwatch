@@ -50,6 +50,7 @@ function get_run_status() {
 			if (result) {
 				var s = result.status == "online" ? "网络正常" : result.status == "offline" ? "网络中断(累计失败 " + result.fail_count + " 次)" : result.status == "rebooting" ? "正在重启" : "未检测";
 				E("status").innerHTML = s;
+				E("netwatch_enable_state").innerHTML = result.enable == "1" ? "已开启" : "已关闭";
 				E("netwatch_last_check").innerHTML = result.last_check || "-";
 				E("netwatch_wan_ip").innerHTML = result.wan_ip || "-";
 				E("netwatch_reboot_today").innerHTML = result.reboot_today || "0";
@@ -70,8 +71,13 @@ function conf_to_obj() {
 	E("netwatch_max_reboot").value = db_netwatch["netwatch_max_reboot"] || "3";
 	E("netwatch_targets").value = db_netwatch["netwatch_targets"] || "223.5.5.5 114.114.114.114 8.8.8.8";
 }
-function onSubmitCtrl() {
-	db_netwatch["netwatch_enable"] = E("netwatch_enable").checked ? "1" : "0";
+function onSubmitCtrl(forceEnable) {
+	if (forceEnable == "1" || forceEnable == "0") {
+		db_netwatch["netwatch_enable"] = forceEnable;
+		E("netwatch_enable").checked = forceEnable == "1";
+	} else {
+		db_netwatch["netwatch_enable"] = E("netwatch_enable").checked ? "1" : "0";
+	}
 	db_netwatch["netwatch_interval"] = E("netwatch_interval").value;
 	db_netwatch["netwatch_fail_times"] = E("netwatch_fail_times").value;
 	db_netwatch["netwatch_cooldown"] = E("netwatch_cooldown").value;
@@ -87,13 +93,25 @@ function onSubmitCtrl() {
 		data: JSON.stringify(postData),
 		success: function(response) {
 			if (response.result == id) {
-				alert("提交成功！");
+				if (forceEnable == "1") {
+					alert("已手动开启！");
+				} else if (forceEnable == "0") {
+					alert("已手动关闭！");
+				} else {
+					alert("提交成功！");
+				}
 				setTimeout("refreshpage();", 500);
 			} else {
 				alert("提交失败！错误代码：" + response.result);
 			}
 		}
 	});
+}
+function onEnableCtrl() {
+	onSubmitCtrl("1");
+}
+function onDisableCtrl() {
+	onSubmitCtrl("0");
 }
 function onTestCtrl() {
 	var id = parseInt(Math.random() * 100000000);
@@ -145,6 +163,7 @@ function reload_Soft_Center() {
 										<div style="margin:30px 0 10px 5px;" class="splitLine"></div>
 										<div class="SimpleNote">
 											<li>每 N 分钟 ping 检测目标, 任一目标通即算在线; 全部失败连续达到设定次数后自动重启路由器。</li>
+											<li>手动开启 / 手动关闭: 点一下立即生效, 不用再点提交; 也可以 SSH 执行 sh /koolshare/scripts/netwatch_toggle.sh on|off。</li>
 											<li>防误重启: 开机 5 分钟内不检测; 冷却期内不重复重启; 每天有重启次数上限。</li>
 											<li>仅适用于 RT-AX88U (axhnd), 纯 shell 实现, 无二进制文件。</li>
 										</div>
@@ -161,6 +180,15 @@ function reload_Soft_Center() {
 														<input id="netwatch_enable" class="switch" type="checkbox" style="display: none;">
 														<div class="switch_container"><div class="switch_bar"></div><div class="switch_circle transition_style"><div></div></div></div>
 													</label>
+													<span id="netwatch_enable_state" style="padding-top:5px;margin-left:30px;">-</span>
+												</td>
+											</tr>
+											<tr>
+												<th>手动控制</th>
+												<td>
+													<input class="button_gen" onClick="onEnableCtrl()" type="button" value="手动开启" />
+													<input class="button_gen" onClick="onDisableCtrl()" type="button" value="手动关闭" />
+													<br><span style="font-size:12px;">点一下立即生效, 不用再点提交; 关闭后会清零失败计数, 下次开启不会立刻重启。</span>
 												</td>
 											</tr>
 											<tr>

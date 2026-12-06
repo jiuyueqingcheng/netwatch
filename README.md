@@ -130,3 +130,15 @@ grep netwatch /tmp/syslog.log 2>/dev/null || logread 2>/dev/null | grep netwatch
 - 只判断“能不能 ping 通外网”，不判断带宽、丢包率、DNS 是否正常；ping 通但网页打不开的情况不会触发重启。
 - 如果光猫 / 上行本身断电、运营商大面积断网，重启路由器也修不好，插件只会按冷却 + 每日上限克制地尝试，不会无限重启。
 - 重启是整机 `reboot`，Wi-Fi、LAN 都会中断 1-2 分钟，正在下载 / 通话时会断。
+
+## 手动开启 / 关闭（v1.0.4 新增）
+
+Web 界面：插件页「手动控制」一行，点「手动开启」或「手动关闭」，立即生效，不用再点「提交」；页面上会显示当前是已开启还是已关闭。
+
+SSH：
+```bash
+sh /koolshare/scripts/netwatch_toggle.sh on   # 手动开启
+sh /koolshare/scripts/netwatch_toggle.sh off  # 手动关闭
+```
+
+关闭时会把失败计数清零，免得下次开启时用旧计数立刻重启。
