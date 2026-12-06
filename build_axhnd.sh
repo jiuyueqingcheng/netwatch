@@ -7,14 +7,14 @@
 #       纯 shell 插件, 不需要交叉编译工具链。
 set -e
 MODULE="netwatch"
-VERSION="1.0.5"
+VERSION="1.0.6"
 TITLE="网络断线重启"
 DESCRIPTION="检测网络中断, 自动重启路由器"
 HOME_URL="Module_netwatch.asp"
 TAGS="网络"
 AUTHOR="Muse"
 LINK=""
-CHANGELOG="把手动开启/关闭按钮改为插件开关: 仿 Mihomo 样式的蓝色拨动开关 + 黄色版本号, 点一下立即生效, 内核行显示 netwatch 版本"
+CHANGELOG="修复状态一直获取中: 状态脚本日志换行进了 JSON 字符串导致解析失败、轮询停止, 改用 sed 转义; 界面解析加 try/catch, 解析失败也不停轮询"
 
 DIR=$(cd "$(dirname "$0")" && pwd)
 cd "$DIR"

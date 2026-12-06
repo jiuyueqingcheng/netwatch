@@ -54,15 +54,19 @@ function get_run_status() {
 		data: JSON.stringify(postData),
 		dataType: "json",
 		success: function(response) {
-			var result = JSON.parse(response.result);
-			if (result) {
-				var s = result.status == "online" ? "网络正常" : result.status == "offline" ? "网络中断(累计失败 " + result.fail_count + " 次)" : result.status == "rebooting" ? "正在重启" : "未检测";
-				E("status").innerHTML = s;
-				setToggleState(result.enable == "1" ? "1" : "0");
-				E("netwatch_last_check").innerHTML = result.last_check || "-";
-				E("netwatch_wan_ip").innerHTML = result.wan_ip || "-";
-				E("netwatch_reboot_today").innerHTML = result.reboot_today || "0";
-				E("netwatch_log").innerHTML = (result.log || "").replace(/\\n/g, "<br>");
+			try {
+				var result = (typeof response.result == "string") ? JSON.parse(response.result) : response.result;
+				if (result) {
+					var s = result.status == "online" ? "网络正常" : result.status == "offline" ? "网络中断(累计失败 " + result.fail_count + " 次)" : result.status == "rebooting" ? "正在重启" : "未检测";
+					E("status").innerHTML = s;
+					setToggleState(result.enable == "1" ? "1" : "0");
+					E("netwatch_last_check").innerHTML = result.last_check || "-";
+					E("netwatch_wan_ip").innerHTML = result.wan_ip || "-";
+					E("netwatch_reboot_today").innerHTML = result.reboot_today || "0";
+					E("netwatch_log").innerHTML = (result.log || "").replace(/\\n/g, "<br>");
+				}
+			} catch (e) {
+				// 解析失败也不停轮询, 下次再试
 			}
 			setTimeout("get_run_status();", 10000);
 		},
@@ -140,8 +144,12 @@ function onTestCtrl() {
 		dataType: "json",
 		data: JSON.stringify(postData),
 		success: function(response) {
-			var result = JSON.parse(response.result);
-			alert("检测时间: " + result.time + "\n结果: " + result.status + "\n" + result.results);
+			try {
+				var result = (typeof response.result == "string") ? JSON.parse(response.result) : response.result;
+				alert("检测时间: " + result.time + "\n结果: " + result.status + "\n" + result.results);
+			} catch (e) {
+				alert("检测返回解析失败, 请看插件日志。");
+			}
 		}
 	});
 }
@@ -195,12 +203,12 @@ function reload_Soft_Center() {
 												<th>插件开关</th>
 												<td style="background:#2e444a;">
 													<div id="netwatch_toggle" class="nw-toggle" onclick="onToggleCtrl()"><div class="nw-knob"></div></div>
-													<span class="nw-version">版本：1.0.5</span>
+													<span class="nw-version">版本：1.0.6</span>
 												</td>
 											</tr>
 											<tr>
 												<th>插件内核</th>
-												<td style="background:#2e444a;"><span class="nw-version">netwatch 1.0.5</span></td>
+												<td style="background:#2e444a;"><span class="nw-version">netwatch 1.0.6</span></td>
 											</tr>
 										</table>
 										<table width="100%" border="1" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="FormTable">

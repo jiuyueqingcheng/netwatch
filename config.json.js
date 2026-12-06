@@ -1,13 +1,13 @@
 {
     "author": "Muse",
-    "build_date": "2026-12-06_23:37:00",
-    "changelog": "把手动开启/关闭按钮改为插件开关: 仿 Mihomo 样式的蓝色拨动开关 + 黄色版本号, 点一下立即生效, 内核行显示 netwatch 版本",
+    "build_date": "2026-12-06_23:54:23",
+    "changelog": "修复状态一直获取中: 状态脚本日志换行进了 JSON 字符串导致解析失败、轮询停止, 改用 sed 转义; 界面解析加 try/catch, 解析失败也不停轮询",
     "description": "检测网络中断, 自动重启路由器",
     "home_url": "Module_netwatch.asp",
     "link": "",
-    "md5": "862f15ee88efb05a9f79593b5c50471a",
+    "md5": "788e9b33344e2efd12c89cb0cce725d3",
     "module": "netwatch",
     "tags": "网络",
     "title": "网络断线重启",
-    "version": "1.0.5"
+    "version": "1.0.6"
 }

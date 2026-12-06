@@ -28,10 +28,13 @@ UPTIME=$(cut -d. -f1 /proc/uptime 2>/dev/null)
 WAN_IP=$(nvram get wan0_ipaddr 2>/dev/null)
 [ -z "$WAN_IP" ] && WAN_IP=$(nvram get wan_ipaddr 2>/dev/null)
 
-# 最近 5 行日志, 换行转 \n, 供界面显示
+# 最近 5 行日志, 换行转成字面量 \n (反斜杠+n 两个字符), 供界面显示
+# 注意: 不能用 awk printf "%s\\n", printf 会把 \n 再转回真正的换行,
+# 真换行进到 JSON 字符串里就是非法 JSON, 界面 JSON.parse 一抛错,
+# 轮询就停了, 状态永远卡在"获取中..."。这里用 sed 先转义再拼行。
 LOG_TAIL=""
 if [ -f "$LOG_FILE" ]; then
-	LOG_TAIL=$(tail -n 5 "$LOG_FILE" 2>/dev/null | sed 's/"/\\"/g' | awk '{printf "%s\\n", $0}')
+	LOG_TAIL=$(tail -n 5 "$LOG_FILE" 2>/dev/null | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g')
 fi
 
 RESP="{\"enable\":\"${netwatch_enable}\",\"status\":\"${LAST_STATUS}\",\"fail_count\":\"${FAIL_COUNT}\",\"fail_times\":\"${netwatch_fail_times}\",\"last_check\":\"${LAST_CHECK}\",\"last_reboot\":\"${netwatch_last_reboot}\",\"reboot_today\":\"${REBOOT_TODAY}\",\"cru\":\"${CRU}\",\"uptime\":\"${UPTIME}\",\"wan_ip\":\"${WAN_IP}\",\"log\":\"${LOG_TAIL}\"}"
