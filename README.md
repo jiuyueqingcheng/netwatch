@@ -43,6 +43,7 @@ netwatch-plugin/
 ├── netwatch.tar.gz            打包后生成：离线安装包
 └── netwatch/                  插件源码（打包进 tar.gz 的内容）
     ├── version
+    ├── .valid                 平台标记文件, 内容 hnd/axhnd; 离线安装脚本 ks_tar_install.sh 会 grep 它, 缺了会报"不是 hnd 平台的离线包"
     ├── install.sh             安装：校验机型/平台、复制文件、写 dbus 默认值、挂 init.d
     ├── uninstall.sh           卸载：清 cru、删文件、清 dbus
     ├── res/icon-netwatch.png
