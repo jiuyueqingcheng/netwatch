@@ -1,5 +1,5 @@
 #!/bin/sh
-source /koolshare/scripts/base.sh
+. /koolshare/scripts/base.sh
 
 cd /tmp
 cru d netwatch >/dev/null 2>&1

@@ -7,14 +7,14 @@
 #       纯 shell 插件, 不需要交叉编译工具链。
 set -e
 MODULE="netwatch"
-VERSION="1.0.1"
+VERSION="1.0.2"
 TITLE="网络断线重启"
 DESCRIPTION="检测网络中断, 自动重启路由器"
 HOME_URL="Module_netwatch.asp"
 TAGS="网络"
 AUTHOR="Muse"
 LINK=""
-CHANGELOG="修复离线安装: 补 .valid 平台标记文件(hnd/axhnd), 否则 ks_tar_install.sh 会报不是 hnd 平台离线包"
+CHANGELOG="修复安装失败: install.sh 的 echo_date 别名和 [ ] 缺空格导致 [: missing ] / echo:: not found, 改为函数 + 点号 source"
 
 DIR=$(cd "$(dirname "$0")" && pwd)
 cd "$DIR"

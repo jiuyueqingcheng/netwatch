@@ -1,7 +1,7 @@
 #!/bin/sh
 # netwatch_status.sh - 供 Web 界面轮询, 返回 JSON
 export KSROOT=/koolshare
-source $KSROOT/scripts/base.sh
+. $KSROOT/scripts/base.sh
 eval $(dbus export netwatch)
 
 STATE_FILE=$KSROOT/netwatch/state

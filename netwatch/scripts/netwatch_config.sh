@@ -5,7 +5,7 @@
 #   ACTION=stop   停用时调用
 #   其他(无 ACTION)  Web 提交后调用, 末尾 http_response 返回提交 id
 export KSROOT=/koolshare
-source $KSROOT/scripts/base.sh
+. $KSROOT/scripts/base.sh
 eval $(dbus export netwatch)
 
 # 默认值(首次安装时 install.sh 已写入 dbus, 这里再兜底一次)
