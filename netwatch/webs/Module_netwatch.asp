@@ -12,6 +12,14 @@
 <link rel="stylesheet" type="text/css" href="form_style.css"/>
 <link rel="stylesheet" type="text/css" href="usp_style.css"/>
 <link rel="stylesheet" type="text/css" href="/res/softcenter.css">
+<style type="text/css">
+/* netwatch 开关: 仿 Mihomo 样式, 蓝色圆角拨动开关 + 黄色版本字 */
+.nw-toggle{display:inline-block;vertical-align:middle;width:52px;height:28px;border-radius:14px;background:#8a9a9a;position:relative;cursor:pointer;transition:background .2s;}
+.nw-toggle.on{background:#2196f3;}
+.nw-toggle .nw-knob{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.4);}
+.nw-toggle.on .nw-knob{left:26px;}
+.nw-version{color:#ffd700;font-size:14px;margin-left:18px;vertical-align:middle;}
+</style>
 <script type="text/javascript" src="/js/jquery.js"></script>
 <script type="text/javascript" src="/state.js"></script>
 <script type="text/javascript" src="/popup.js"></script>
@@ -50,7 +58,7 @@ function get_run_status() {
 			if (result) {
 				var s = result.status == "online" ? "网络正常" : result.status == "offline" ? "网络中断(累计失败 " + result.fail_count + " 次)" : result.status == "rebooting" ? "正在重启" : "未检测";
 				E("status").innerHTML = s;
-				E("netwatch_enable_state").innerHTML = result.enable == "1" ? "已开启" : "已关闭";
+				setToggleState(result.enable == "1" ? "1" : "0");
 				E("netwatch_last_check").innerHTML = result.last_check || "-";
 				E("netwatch_wan_ip").innerHTML = result.wan_ip || "-";
 				E("netwatch_reboot_today").innerHTML = result.reboot_today || "0";
@@ -63,20 +71,27 @@ function get_run_status() {
 		}
 	});
 }
+function setToggleState(v) {
+	E("netwatch_enable").value = v;
+	var tgl = E("netwatch_toggle");
+	if (tgl) {
+		if (v == "1") { tgl.className = "nw-toggle on"; } else { tgl.className = "nw-toggle"; }
+	}
+}
 function conf_to_obj() {
-	E("netwatch_enable").checked = db_netwatch["netwatch_enable"] == "1";
+	setToggleState(db_netwatch["netwatch_enable"] == "1" ? "1" : "0");
 	E("netwatch_interval").value = db_netwatch["netwatch_interval"] || "1";
 	E("netwatch_fail_times").value = db_netwatch["netwatch_fail_times"] || "3";
 	E("netwatch_cooldown").value = db_netwatch["netwatch_cooldown"] || "30";
 	E("netwatch_max_reboot").value = db_netwatch["netwatch_max_reboot"] || "3";
 	E("netwatch_targets").value = db_netwatch["netwatch_targets"] || "223.5.5.5 114.114.114.114 8.8.8.8";
 }
-function onSubmitCtrl(forceEnable) {
+function onSubmitCtrl(forceEnable, silent) {
 	if (forceEnable == "1" || forceEnable == "0") {
 		db_netwatch["netwatch_enable"] = forceEnable;
-		E("netwatch_enable").checked = forceEnable == "1";
+		setToggleState(forceEnable);
 	} else {
-		db_netwatch["netwatch_enable"] = E("netwatch_enable").checked ? "1" : "0";
+		db_netwatch["netwatch_enable"] = E("netwatch_enable").value;
 	}
 	db_netwatch["netwatch_interval"] = E("netwatch_interval").value;
 	db_netwatch["netwatch_fail_times"] = E("netwatch_fail_times").value;
@@ -93,12 +108,14 @@ function onSubmitCtrl(forceEnable) {
 		data: JSON.stringify(postData),
 		success: function(response) {
 			if (response.result == id) {
-				if (forceEnable == "1") {
-					alert("已手动开启！");
-				} else if (forceEnable == "0") {
-					alert("已手动关闭！");
-				} else {
-					alert("提交成功！");
+				if (!silent) {
+					if (forceEnable == "1") {
+						alert("已开启！");
+					} else if (forceEnable == "0") {
+						alert("已关闭！");
+					} else {
+						alert("提交成功！");
+					}
 				}
 				setTimeout("refreshpage();", 500);
 			} else {
@@ -107,11 +124,11 @@ function onSubmitCtrl(forceEnable) {
 		}
 	});
 }
-function onEnableCtrl() {
-	onSubmitCtrl("1");
-}
-function onDisableCtrl() {
-	onSubmitCtrl("0");
+function onToggleCtrl() {
+	var cur = E("netwatch_enable").value == "1" ? "1" : "0";
+	var next = cur == "1" ? "0" : "1";
+	setToggleState(next);
+	onSubmitCtrl(next, true);
 }
 function onTestCtrl() {
 	var id = parseInt(Math.random() * 100000000);
@@ -163,34 +180,35 @@ function reload_Soft_Center() {
 										<div style="margin:30px 0 10px 5px;" class="splitLine"></div>
 										<div class="SimpleNote">
 											<li>每 N 分钟 ping 检测目标, 任一目标通即算在线; 全部失败连续达到设定次数后自动重启路由器。</li>
-											<li>手动开启 / 手动关闭: 点一下立即生效, 不用再点提交; 也可以 SSH 执行 sh /koolshare/scripts/netwatch_toggle.sh on|off。</li>
+											<li>插件开关: 点一下拨动开关立即生效, 不用再点提交; 也可以 SSH 执行 sh /koolshare/scripts/netwatch_toggle.sh on|off。</li>
 											<li>防误重启: 开机 5 分钟内不检测; 冷却期内不重复重启; 每天有重启次数上限。</li>
 											<li>仅适用于 RT-AX88U (axhnd), 纯 shell 实现, 无二进制文件。</li>
 										</div>
+										<input type="hidden" id="netwatch_enable" value="0">
+										<table width="100%" border="1" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="FormTable">
+											<thead>
+												<tr>
+													<td colspan="2">开关</td>
+												</tr>
+											</thead>
+											<tr>
+												<th>插件开关</th>
+												<td style="background:#2e444a;">
+													<div id="netwatch_toggle" class="nw-toggle" onclick="onToggleCtrl()"><div class="nw-knob"></div></div>
+													<span class="nw-version">版本：1.0.5</span>
+												</td>
+											</tr>
+											<tr>
+												<th>插件内核</th>
+												<td style="background:#2e444a;"><span class="nw-version">netwatch 1.0.5</span></td>
+											</tr>
+										</table>
 										<table width="100%" border="1" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="FormTable">
 											<thead>
 												<tr>
 													<td colspan="2">网络断线重启 - 设置</td>
 												</tr>
 											</thead>
-											<tr>
-												<th><label>开关</label></th>
-												<td colspan="2">
-													<label for="netwatch_enable">
-														<input id="netwatch_enable" class="switch" type="checkbox" style="display: none;">
-														<div class="switch_container"><div class="switch_bar"></div><div class="switch_circle transition_style"><div></div></div></div>
-													</label>
-													<span id="netwatch_enable_state" style="padding-top:5px;margin-left:30px;">-</span>
-												</td>
-											</tr>
-											<tr>
-												<th>手动控制</th>
-												<td>
-													<input class="button_gen" onClick="onEnableCtrl()" type="button" value="手动开启" />
-													<input class="button_gen" onClick="onDisableCtrl()" type="button" value="手动关闭" />
-													<br><span style="font-size:12px;">点一下立即生效, 不用再点提交; 关闭后会清零失败计数, 下次开启不会立刻重启。</span>
-												</td>
-											</tr>
 											<tr>
 												<th>运行状态</th>
 												<td><span id="status">获取中...</span></td>

@@ -7,14 +7,14 @@
 #       纯 shell 插件, 不需要交叉编译工具链。
 set -e
 MODULE="netwatch"
-VERSION="1.0.4"
+VERSION="1.0.5"
 TITLE="网络断线重启"
 DESCRIPTION="检测网络中断, 自动重启路由器"
 HOME_URL="Module_netwatch.asp"
 TAGS="网络"
 AUTHOR="Muse"
 LINK=""
-CHANGELOG="新增手动开启/关闭: Web 界面手动开启/关闭按钮(点一下立即生效), SSH 用 netwatch_toggle.sh on/off, 关闭时清零失败计数"
+CHANGELOG="把手动开启/关闭按钮改为插件开关: 仿 Mihomo 样式的蓝色拨动开关 + 黄色版本号, 点一下立即生效, 内核行显示 netwatch 版本"
 
 DIR=$(cd "$(dirname "$0")" && pwd)
 cd "$DIR"
