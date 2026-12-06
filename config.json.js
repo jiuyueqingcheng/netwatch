@@ -1,13 +1,13 @@
 {
     "author": "Muse",
-    "build_date": "2026-12-06_23:23:41",
-    "changelog": "修复安装失败: install.sh 的 echo_date 别名和 [ ] 缺空格导致 [: missing ] / echo:: not found, 改为函数 + 点号 source",
+    "build_date": "2026-12-06_23:27:15",
+    "changelog": "修复安装失败: install.sh 定义 echo_date 函数与 base.sh 的同名 alias 冲突, 解析时报 line 8 syntax error unexpected (, 改用 nw_log",
     "description": "检测网络中断, 自动重启路由器",
     "home_url": "Module_netwatch.asp",
     "link": "",
-    "md5": "1cff0ad38589eece598dba2b47b5ff46",
+    "md5": "ad15937ee0c7700beb93eca99f3e4f61",
     "module": "netwatch",
     "tags": "网络",
     "title": "网络断线重启",
-    "version": "1.0.2"
+    "version": "1.0.3"
 }
