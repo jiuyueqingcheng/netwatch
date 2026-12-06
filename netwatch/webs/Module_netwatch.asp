@@ -1,0 +1,232 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta HTTP-EQUIV="Pragma" CONTENT="no-cache"/>
+<meta HTTP-EQUIV="Expires" CONTENT="-1"/>
+<link rel="shortcut icon" href="images/favicon.png"/>
+<link rel="icon" href="images/favicon.png"/>
+<title>软件中心 - 网络断线重启</title>
+<link rel="stylesheet" type="text/css" href="index_style.css"/>
+<link rel="stylesheet" type="text/css" href="form_style.css"/>
+<link rel="stylesheet" type="text/css" href="usp_style.css"/>
+<link rel="stylesheet" type="text/css" href="/res/softcenter.css">
+<script type="text/javascript" src="/js/jquery.js"></script>
+<script type="text/javascript" src="/state.js"></script>
+<script type="text/javascript" src="/popup.js"></script>
+<script type="text/javascript" src="/general.js"></script>
+<script type="text/javascript" src="/res/softcenter.js"></script>
+<script>
+var db_netwatch = {};
+function init() {
+	show_menu(menu_hook);
+	get_dbus_data();
+	get_run_status();
+}
+function get_dbus_data() {
+	$.ajax({
+		type: "GET",
+		url: "/_api/netwatch",
+		dataType: "json",
+		async: false,
+		success: function(data) {
+			db_netwatch = data.result[0];
+			conf_to_obj();
+		}
+	});
+}
+function get_run_status() {
+	var id = parseInt(Math.random() * 100000000);
+	var postData = {"id": id, "method": "netwatch_status.sh", "params":[], "fields": ""};
+	$.ajax({
+		type: "POST",
+		cache: false,
+		url: "/_api/",
+		data: JSON.stringify(postData),
+		dataType: "json",
+		success: function(response) {
+			var result = JSON.parse(response.result);
+			if (result) {
+				var s = result.status == "online" ? "网络正常" : result.status == "offline" ? "网络中断(累计失败 " + result.fail_count + " 次)" : result.status == "rebooting" ? "正在重启" : "未检测";
+				E("status").innerHTML = s;
+				E("netwatch_last_check").innerHTML = result.last_check || "-";
+				E("netwatch_wan_ip").innerHTML = result.wan_ip || "-";
+				E("netwatch_reboot_today").innerHTML = result.reboot_today || "0";
+				E("netwatch_log").innerHTML = (result.log || "").replace(/\\n/g, "<br>");
+			}
+			setTimeout("get_run_status();", 10000);
+		},
+		error: function(response) {
+			setTimeout("get_run_status();", 5000);
+		}
+	});
+}
+function conf_to_obj() {
+	E("netwatch_enable").checked = db_netwatch["netwatch_enable"] == "1";
+	E("netwatch_interval").value = db_netwatch["netwatch_interval"] || "1";
+	E("netwatch_fail_times").value = db_netwatch["netwatch_fail_times"] || "3";
+	E("netwatch_cooldown").value = db_netwatch["netwatch_cooldown"] || "30";
+	E("netwatch_max_reboot").value = db_netwatch["netwatch_max_reboot"] || "3";
+	E("netwatch_targets").value = db_netwatch["netwatch_targets"] || "223.5.5.5 114.114.114.114 8.8.8.8";
+}
+function onSubmitCtrl() {
+	db_netwatch["netwatch_enable"] = E("netwatch_enable").checked ? "1" : "0";
+	db_netwatch["netwatch_interval"] = E("netwatch_interval").value;
+	db_netwatch["netwatch_fail_times"] = E("netwatch_fail_times").value;
+	db_netwatch["netwatch_cooldown"] = E("netwatch_cooldown").value;
+	db_netwatch["netwatch_max_reboot"] = E("netwatch_max_reboot").value;
+	db_netwatch["netwatch_targets"] = E("netwatch_targets").value;
+	var id = parseInt(Math.random() * 100000000);
+	var postData = {"id": id, "method": "netwatch_config.sh", "params":[], "fields": db_netwatch};
+	$.ajax({
+		url: "/_api/",
+		cache: false,
+		type: "POST",
+		dataType: "json",
+		data: JSON.stringify(postData),
+		success: function(response) {
+			if (response.result == id) {
+				alert("提交成功！");
+				setTimeout("refreshpage();", 500);
+			} else {
+				alert("提交失败！错误代码：" + response.result);
+			}
+		}
+	});
+}
+function onTestCtrl() {
+	var id = parseInt(Math.random() * 100000000);
+	var postData = {"id": id, "method": "netwatch_test.sh", "params":[], "fields": ""};
+	$.ajax({
+		url: "/_api/",
+		cache: false,
+		type: "POST",
+		dataType: "json",
+		data: JSON.stringify(postData),
+		success: function(response) {
+			var result = JSON.parse(response.result);
+			alert("检测时间: " + result.time + "\n结果: " + result.status + "\n" + result.results);
+		}
+	});
+}
+function menu_hook() {
+	tabtitle[tabtitle.length - 1] = new Array("", "网络断线重启", "__INHERIT__");
+	tablink[tablink.length - 1] = new Array("", "Module_netwatch.asp", "NULL");
+}
+function reload_Soft_Center() {
+	location.href = "/Module_Softcenter.asp";
+}
+</script>
+</head>
+<body id="app" skin="ASUSWRT" onload="init();">
+	<div id="TopBanner"></div>
+	<div id="Loading" class="popup_bg"></div>
+	<table class="content" align="center" cellpadding="0" cellspacing="0">
+		<tr>
+			<td width="17">&nbsp;</td>
+			<td valign="top" width="202">
+				<div id="mainMenu"></div>
+				<div id="subMenu"></div>
+			</td>
+			<td valign="top">
+				<div id="tabMenu" class="submenuBlock"></div>
+				<table width="98%" border="0" align="left" cellpadding="0" cellspacing="0">
+					<tr>
+						<td align="left" valign="top">
+							<table width="760px" border="0" cellpadding="5" cellspacing="0" bordercolor="#6b8fa3" class="FormTitle" id="FormTitle">
+								<tr>
+									<td bgcolor="#4D595D" colspan="3" valign="top" style="border-radius: 8px">
+										<div>&nbsp;</div>
+										<div class="formfonttitle">软件中心 - 网络断线重启</div>
+										<div style="float:right; width:15px; height:25px;margin-top:-20px">
+											<img id="return_btn" onclick="reload_Soft_Center();" align="right" style="cursor:pointer;position:absolute;margin-left:-30px;margin-top:-25px;" title="返回软件中心" src="/images/backprev.png" onMouseOver="this.src='/images/backprevclick.png'" onMouseOut="this.src='/images/backprev.png'"></img>
+										</div>
+										<div style="margin:30px 0 10px 5px;" class="splitLine"></div>
+										<div class="SimpleNote">
+											<li>每 N 分钟 ping 检测目标, 任一目标通即算在线; 全部失败连续达到设定次数后自动重启路由器。</li>
+											<li>防误重启: 开机 5 分钟内不检测; 冷却期内不重复重启; 每天有重启次数上限。</li>
+											<li>仅适用于 RT-AX88U (axhnd), 纯 shell 实现, 无二进制文件。</li>
+										</div>
+										<table width="100%" border="1" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="FormTable">
+											<thead>
+												<tr>
+													<td colspan="2">网络断线重启 - 设置</td>
+												</tr>
+											</thead>
+											<tr>
+												<th><label>开关</label></th>
+												<td colspan="2">
+													<label for="netwatch_enable">
+														<input id="netwatch_enable" class="switch" type="checkbox" style="display: none;">
+														<div class="switch_container"><div class="switch_bar"></div><div class="switch_circle transition_style"><div></div></div></div>
+													</label>
+												</td>
+											</tr>
+											<tr>
+												<th>运行状态</th>
+												<td><span id="status">获取中...</span></td>
+											</tr>
+											<tr>
+												<th>WAN IP</th>
+												<td><span id="netwatch_wan_ip">-</span></td>
+											</tr>
+											<tr>
+												<th>上次检测</th>
+												<td><span id="netwatch_last_check">-</span></td>
+											</tr>
+											<tr>
+												<th>今日已重启</th>
+												<td><span id="netwatch_reboot_today">0</span> 次</td>
+											</tr>
+											<tr>
+												<th>检测间隔(分钟)</th>
+												<td>
+													<select id="netwatch_interval" class="input_option">
+														<option value="1">1 分钟</option>
+														<option value="2">2 分钟</option>
+														<option value="3">3 分钟</option>
+														<option value="5">5 分钟</option>
+														<option value="10">10 分钟</option>
+													</select>
+												</td>
+											</tr>
+											<tr>
+												<th>连续失败几次后重启</th>
+												<td><input style="width:120px;" type="text" class="input_ss_table" id="netwatch_fail_times" maxlength="2" value="3"> 次 (1-10, 默认 3, 即约 3 分钟断网后重启)</td>
+											</tr>
+											<tr>
+												<th>重启冷却(分钟)</th>
+												<td><input style="width:120px;" type="text" class="input_ss_table" id="netwatch_cooldown" maxlength="3" value="30"> 分钟 (默认 30, 冷却期内不再重启)</td>
+											</tr>
+											<tr>
+												<th>每天最多重启</th>
+												<td><input style="width:120px;" type="text" class="input_ss_table" id="netwatch_max_reboot" maxlength="2" value="3"> 次 (默认 3)</td>
+											</tr>
+											<tr>
+												<th>检测目标</th>
+												<td><input style="width:300px;" type="text" class="input_ss_table" id="netwatch_targets" maxlength="200" value="223.5.5.5 114.114.114.114 8.8.8.8"><br>空格分隔, 任一通即在线。建议保留国内 DNS, 再加一个 8.8.8.8。</td>
+											</tr>
+											<tr>
+												<th>最近日志</th>
+												<td><span id="netwatch_log" style="font-size:12px;">-</span></td>
+											</tr>
+										</table>
+										<div class="apply_gen">
+											<input class="button_gen" onClick="onSubmitCtrl()" type="button" value="提交" />
+											<input class="button_gen" onClick="onTestCtrl()" type="button" value="立即检测" />
+										</div>
+										<div style="margin:30px 0 10px 5px;" class="splitLine"></div>
+									</td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+				</table>
+			</td>
+			<td width="10" align="center" valign="top"></td>
+		</tr>
+	</table>
+	<div id="footer"></div>
+</body>
+</html>
