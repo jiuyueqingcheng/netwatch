@@ -113,6 +113,17 @@ reboot_date=$REBOOT_DATE
 last_check=$(date "+%Y-%m-%d %H:%M:%S" 2>/dev/null)
 last_status=$LAST_STATUS
 EOF
+	# 记录最近五次 ping 值(时间 + 通的目标 + 毫秒; 失败记"全部超时"), 最新在前
+	HIST_FILE="$STATE_DIR/ping_history"
+	_NOWSTR=$(date "+%Y-%m-%d %H:%M:%S" 2>/dev/null)
+	if [ "$LAST_STATUS" = "online" ] && [ -n "$PING_MS" ]; then
+		_REC="$_NOWSTR $PING_TARGET ${PING_MS}ms"
+	elif [ "$LAST_STATUS" = "online" ]; then
+		_REC="$_NOWSTR $PING_TARGET 已连通"
+	else
+		_REC="$_NOWSTR 全部超时"
+	fi
+	{ echo "$_REC"; cat "$HIST_FILE" 2>/dev/null; } | head -n 5 > "$HIST_FILE.tmp" 2>/dev/null && mv "$HIST_FILE.tmp" "$HIST_FILE" 2>/dev/null
 	# 同步到 dbus, 供 Web 界面显示(路由器上有 dbus 才执行)
 	# Web 界面直接用 GET /_api/netwatch 读这些值, 不再走 POST 状态脚本,
 	# 因为那条回路在这台路由器上一直没有返回。
@@ -126,16 +137,25 @@ EOF
 		[ -n "$_WAN" ] && dbus set netwatch_wan_ip="$_WAN" >/dev/null 2>&1
 		_LOGTAIL=$(tail -n 3 "$LOG_FILE" 2>/dev/null | tr '\n' '|' | sed 's/|$//')
 		[ -n "$_LOGTAIL" ] && dbus set netwatch_log_tail="$_LOGTAIL" >/dev/null 2>&1
+		if [ -f "$HIST_FILE" ]; then
+			_HIST=$(tr '\n' '|' < "$HIST_FILE" | sed 's/|$//')
+			[ -n "$_HIST" ] && dbus set netwatch_ping_history="$_HIST" >/dev/null 2>&1
+		fi
 	fi
 }
 
-# ---- 检测: 任一目标 ping 通即在线 ----
+# ---- 检测: 任一目标 ping 通即在线, 同时记下它的延迟(ms) ----
 ONLINE=0
 FAILED_TARGETS=""
+PING_MS=""
+PING_TARGET=""
 for target in $TARGETS; do
 	# -c 2 发 2 个包, -W 2 每个包等 2 秒, 全部丢包才算该目标失败
-	if ping -c 2 -W 2 "$target" >/dev/null 2>&1; then
+	OUT=$(ping -c 2 -W 2 "$target" 2>/dev/null)
+	if [ $? -eq 0 ]; then
 		ONLINE=1
+		PING_TARGET="$target"
+		PING_MS=$(echo "$OUT" | grep -o "time=[0-9.]*" | head -n 1 | cut -d= -f2)
 		break
 	else
 		FAILED_TARGETS="$FAILED_TARGETS $target"

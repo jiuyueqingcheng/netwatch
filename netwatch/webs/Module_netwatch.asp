@@ -64,6 +64,7 @@ function get_run_status() {
 				E("netwatch_wan_ip").innerHTML = result["netwatch_wan_ip"] || "-";
 				E("netwatch_reboot_today").innerHTML = result["netwatch_reboot_today"] || "0";
 				E("netwatch_log").innerHTML = (result["netwatch_log_tail"] || "-").replace(/\|/g, "<br>");
+				E("netwatch_ping_history").innerHTML = (result["netwatch_ping_history"] || "-").replace(/\|/g, "<br>");
 			} catch (e) {
 				// 解析失败也不停轮询, 下次再试
 			}
@@ -202,12 +203,12 @@ function reload_Soft_Center() {
 												<th>插件开关</th>
 												<td style="background:#2e444a;">
 													<div id="netwatch_toggle" class="nw-toggle" onclick="onToggleCtrl()"><div class="nw-knob"></div></div>
-													<span class="nw-version">版本：1.0.8</span>
+													<span class="nw-version">版本：1.0.9</span>
 												</td>
 											</tr>
 											<tr>
 												<th>插件内核</th>
-												<td style="background:#2e444a;"><span class="nw-version">netwatch 1.0.8</span></td>
+												<td style="background:#2e444a;"><span class="nw-version">netwatch 1.0.9</span></td>
 											</tr>
 										</table>
 										<table width="100%" border="1" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="FormTable">
@@ -263,6 +264,10 @@ function reload_Soft_Center() {
 											<tr>
 												<th>最近日志</th>
 												<td><span id="netwatch_log" style="font-size:12px;">-</span></td>
+											</tr>
+											<tr>
+												<th>最近五次 Ping</th>
+												<td><span id="netwatch_ping_history" style="font-size:12px;">-</span></td>
 											</tr>
 										</table>
 										<div class="apply_gen">
